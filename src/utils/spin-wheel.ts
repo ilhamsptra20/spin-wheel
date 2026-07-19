@@ -110,24 +110,16 @@ export function getRotationForWinner(
   );
 }
 
-// Menentukan kandidat pemenang dari whitelist dan blacklist.
+// Menentukan kandidat pemenang di luar blacklist.
 export function getWinnerPool(
   items: string[],
-  whitelist: string[],
   blacklist: string[],
 ): string[] {
   const blockedItems = new Set(blacklist);
-  const allowedByBlacklist = items.filter(
+
+  return items.filter(
     (item) => !blockedItems.has(item),
   );
-
-  if (whitelist.length === 0) {
-    return allowedByBlacklist;
-  }
-
-  const allowedItems = new Set(allowedByBlacklist);
-
-  return whitelist.filter((item) => allowedItems.has(item));
 }
 
 // Mengambil satu item acak dari daftar kandidat.

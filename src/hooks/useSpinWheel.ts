@@ -42,6 +42,15 @@ export function useSpinWheel() {
   // Menyimpan pemenang terakhir untuk animasi kemenangan.
   const [winner, setWinner] = useState("");
 
+  // Menyimpan kandidat yang sedang tampil saat spin.
+  const [candidate, setCandidate] = useState("");
+
+  // Key agar animasi slide kandidat bisa diulang.
+  const [candidateKey, setCandidateKey] = useState(0);
+
+  // Menyimpan kandidat terakhir agar tidak update state setiap frame.
+  const candidateRef = useRef("");
+
   // Menandai animasi kemenangan sedang ditampilkan.
   const [isCelebrating, setIsCelebrating] =
     useState(false);
@@ -93,6 +102,7 @@ export function useSpinWheel() {
           animationFrameRef.current,
         );
       }
+
     };
   }, []);
 
@@ -101,13 +111,11 @@ export function useSpinWheel() {
    */
   function pickWinner(
     activeItems: string[],
-    activeWhitelist: string[],
     activeBlacklist: string[],
     activeSelectedWinner: string,
   ): string | null {
     const winnerPool = getWinnerPool(
       activeItems,
-      activeWhitelist,
       activeBlacklist,
     );
 
@@ -130,6 +138,8 @@ export function useSpinWheel() {
    */
   function celebrateWinner(nextWinner: string): void {
     setWinner(nextWinner);
+    candidateRef.current = "";
+    setCandidate("");
     setCelebrationKey((currentKey) => currentKey + 1);
     setIsCelebrating(true);
 
@@ -140,18 +150,40 @@ export function useSpinWheel() {
   }
 
   /**
+   * Menampilkan kandidat yang sedang berada
+   * tepat di bawah pointer roda.
+   */
+  function showPointerCandidate(
+    activeItems: string[],
+    currentRotation: number,
+  ): void {
+    const candidateIndex = getWinnerIndex(
+      currentRotation,
+      activeItems.length,
+    );
+    const nextCandidate = activeItems[candidateIndex];
+
+    if (candidateRef.current === nextCandidate) {
+      return;
+    }
+
+    candidateRef.current = nextCandidate;
+    setCandidate(nextCandidate);
+    setCandidateKey((currentKey) => currentKey + 1);
+  }
+
+  /**
    * Menjalankan proses spin wheel.
    */
   function handleSpinWheel(): void {
     // Cegah spin ganda.
-    if (isSpinning) {
+    if (isSpinning || isCelebrating) {
       return;
     }
 
     // Ambil setting terbaru tepat saat tombol SPIN ditekan.
     const latestSettings = loadSpinWheelSettings();
     const activeItems = latestSettings.items;
-    const activeWhitelist = latestSettings.whitelist;
     const activeBlacklist = latestSettings.blacklist;
     const activeSelectedWinner =
       latestSettings.selectedWinner;
@@ -189,26 +221,29 @@ export function useSpinWheel() {
 
     const nextWinner = pickWinner(
       activeItems,
-      activeWhitelist,
       activeBlacklist,
       activeSelectedWinner,
     );
 
     if (!nextWinner) {
       setResult(
-        "Tidak ada kandidat pemenang. Cek whitelist dan blacklist.",
+        "Tidak ada kandidat pemenang. Cek blacklist.",
       );
       return;
     }
 
     // Tandai roda sedang berputar.
     setIsSpinning(true);
+    setWinner("");
 
     // Tampilkan status proses.
     setResult("Roda sedang berputar...");
 
     // Simpan posisi awal roda.
     const startRotation = rotation;
+
+    // Tampilkan kandidat awal sesuai posisi pointer roda.
+    showPointerCandidate(activeItems, startRotation);
 
     const winnerIndex = activeItems.indexOf(nextWinner);
 
@@ -268,6 +303,12 @@ export function useSpinWheel() {
       // Perbarui rotasi roda.
       setRotation(currentRotation);
 
+      // Sinkronkan kandidat dengan item di bawah pointer.
+      showPointerCandidate(
+        activeItems,
+        currentRotation,
+      );
+
       // Jika animasi belum selesai, lanjutkan frame berikutnya.
       if (progress < 1) {
         animationFrameRef.current =
@@ -295,6 +336,8 @@ export function useSpinWheel() {
       // Tampilkan hasil spin.
       setResult(`Hasil: ${finalWinner}`);
 
+      showPointerCandidate(activeItems, finalRotation);
+
       celebrateWinner(finalWinner);
 
       // Tandai proses spin selesai.
@@ -314,6 +357,8 @@ export function useSpinWheel() {
     celebrationKey,
     isSpinning,
     isCelebrating,
+    candidate,
+    candidateKey,
     result,
     winner,
     dataChangeAlert,

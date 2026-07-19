@@ -20,9 +20,6 @@ export default function AdminPage() {
     DEFAULT_SETTINGS.items.join("\n"),
   );
 
-  // Menyimpan item yang boleh menang.
-  const [whitelist, setWhitelist] = useState<string[]>([]);
-
   // Menyimpan item yang tidak boleh menang.
   const [blacklist, setBlacklist] = useState<string[]>([]);
 
@@ -33,10 +30,43 @@ export default function AdminPage() {
   // Menyimpan pesan status penyimpanan.
   const [status, setStatus] = useState("");
 
+  // Menyimpan kata pencarian blacklist.
+  const [blacklistSearch, setBlacklistSearch] =
+    useState("");
+
+  // Menyimpan kata pencarian data aktif.
+  const [activeSearch, setActiveSearch] = useState("");
+
   const items = useMemo(
     () => parseItems(inputValue),
     [inputValue],
   );
+
+  const activeItems = useMemo(
+    () =>
+      items.filter(
+        (item) => !blacklist.includes(item),
+      ),
+    [blacklist, items],
+  );
+
+  const filteredActiveOptions = useMemo(() => {
+    const searchValue = activeSearch.toLowerCase();
+
+    return activeItems.filter((item) =>
+      item.toLowerCase().includes(searchValue),
+    );
+  }, [activeItems, activeSearch]);
+
+  const filteredBlacklistOptions = useMemo(() => {
+    const searchValue = blacklistSearch.toLowerCase();
+
+    return blacklist.filter((item) =>
+      item.toLowerCase().includes(searchValue),
+    );
+  }, [blacklist, blacklistSearch]);
+
+  const activeItemsCount = items.length - blacklist.length;
 
   /**
    * Membaca setting tersimpan ketika admin dibuka.
@@ -46,7 +76,6 @@ export default function AdminPage() {
       const settings = loadSpinWheelSettings();
 
       setInputValue(settings.items.join("\n"));
-      setWhitelist(settings.whitelist);
       setBlacklist(settings.blacklist);
       setSelectedWinner(settings.selectedWinner);
       setStatus("Setting siap diedit.");
@@ -72,7 +101,6 @@ export default function AdminPage() {
   function buildSettings(
     nextItems = items,
     nextSelectedWinner = selectedWinner,
-    nextWhitelist = whitelist,
     nextBlacklist = blacklist,
   ): SpinWheelSettings {
     return {
@@ -82,9 +110,6 @@ export default function AdminPage() {
       )
         ? nextSelectedWinner
         : "",
-      whitelist: nextWhitelist.filter((item) =>
-        nextItems.includes(item),
-      ),
       blacklist: nextBlacklist.filter((item) =>
         nextItems.includes(item),
       ),
@@ -96,7 +121,6 @@ export default function AdminPage() {
    */
   function persistWinnerSettings(
     nextSelectedWinner = selectedWinner,
-    nextWhitelist = whitelist,
     nextBlacklist = blacklist,
   ): void {
     if (items.length < 2) {
@@ -108,7 +132,6 @@ export default function AdminPage() {
       buildSettings(
         items,
         nextSelectedWinner,
-        nextWhitelist,
         nextBlacklist,
       ),
     );
@@ -145,62 +168,31 @@ export default function AdminPage() {
     setStatus("Urutan daftar berhasil diacak.");
   }
 
-  function handleWhitelistChange(
-    item: string,
-    isChecked: boolean,
-  ): void {
-    const nextWhitelist = syncList(
-      whitelist,
-      item,
-      isChecked,
-    );
-    let nextBlacklist = blacklist;
-
-    if (isChecked) {
-      nextBlacklist = blacklist.filter(
-          (blacklistItem) => blacklistItem !== item,
-      );
-    }
-
-    setWhitelist(nextWhitelist);
-    setBlacklist(nextBlacklist);
-    persistWinnerSettings(
-      selectedWinner,
-      nextWhitelist,
-      nextBlacklist,
-    );
-  }
-
   function handleBlacklistChange(
     item: string,
     isChecked: boolean,
   ): void {
     let nextSelectedWinner = selectedWinner;
-    let nextWhitelist = whitelist;
     const nextBlacklist = syncList(
       blacklist,
       item,
       isChecked,
     );
 
-    if (isChecked) {
-      nextWhitelist = whitelist.filter(
-          (whitelistItem) => whitelistItem !== item,
-      );
-
-      if (selectedWinner === item) {
-        nextSelectedWinner = "";
-      }
+    if (isChecked && selectedWinner === item) {
+      nextSelectedWinner = "";
     }
 
     setBlacklist(nextBlacklist);
-    setWhitelist(nextWhitelist);
     setSelectedWinner(nextSelectedWinner);
     persistWinnerSettings(
       nextSelectedWinner,
-      nextWhitelist,
       nextBlacklist,
     );
+  }
+
+  function handleRemoveBlacklistItem(item: string): void {
+    handleBlacklistChange(item, false);
   }
 
   function handleSelectedWinnerChange(
@@ -209,7 +201,6 @@ export default function AdminPage() {
     setSelectedWinner(nextSelectedWinner);
     persistWinnerSettings(
       nextSelectedWinner,
-      whitelist,
       blacklist,
     );
   }
@@ -220,8 +211,8 @@ export default function AdminPage() {
         <div>
           <h1>Admin Panel</h1>
           <p>
-            Atur daftar, target pemenang, whitelist,
-            dan blacklist.
+            Atur daftar, target pemenang, dan
+            blacklist.
           </p>
         </div>
 
@@ -268,6 +259,12 @@ export default function AdminPage() {
         <div className="adminCard">
           <h2>Setting Pemenang</h2>
 
+          <div className="trackingSummary">
+            <span>Total: {items.length}</span>
+            <span>Aktif: {activeItemsCount}</span>
+            <span>Blacklist: {blacklist.length}</span>
+          </div>
+
           <label className="fieldLabel">
             Target pemenang
             <select
@@ -279,7 +276,7 @@ export default function AdminPage() {
               }
             >
               <option value="">
-                Acak sesuai whitelist dan blacklist
+                Acak otomatis di luar blacklist
               </option>
               {items.map((item) => (
                 <option
@@ -294,55 +291,86 @@ export default function AdminPage() {
           </label>
 
           <div className="winnerLists">
-            <div>
-              <h3>Whitelist</h3>
+            <div className="listPanel">
+              <h3>Data Aktif</h3>
 
-              <div className="checkList">
-                {items.map((item) => (
-                  <label key={item}>
-                    <input
-                      type="checkbox"
-                      checked={whitelist.includes(item)}
-                      disabled={blacklist.includes(item)}
-                      onChange={(event) =>
-                        handleWhitelistChange(
-                          item,
-                          event.target.checked,
-                        )
-                      }
-                    />
+              <label className="searchField">
+                Cari data aktif
+                <input
+                  type="search"
+                  value={activeSearch}
+                  placeholder="Ketik nama pilihan..."
+                  onChange={(event) =>
+                    setActiveSearch(event.target.value)
+                  }
+                />
+              </label>
+
+              <div className="select2List">
+                {filteredActiveOptions.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="select2Option"
+                    onClick={() =>
+                      handleBlacklistChange(item, true)
+                    }
+                  >
                     <span>{item}</span>
-                  </label>
+                    <strong>Blacklist</strong>
+                  </button>
                 ))}
+
+                {filteredActiveOptions.length === 0 && (
+                  <p className="emptyState">
+                    Tidak ada data aktif yang cocok.
+                  </p>
+                )}
               </div>
             </div>
 
-            <div>
+            <div className="listPanel">
               <h3>Blacklist</h3>
 
-              <div className="checkList">
-                {items.map((item) => (
-                  <label key={item}>
-                    <input
-                      type="checkbox"
-                      checked={blacklist.includes(item)}
-                      disabled={whitelist.includes(item)}
-                      onChange={(event) =>
-                        handleBlacklistChange(
-                          item,
-                          event.target.checked,
-                        )
-                      }
-                    />
+              <label className="searchField">
+                Cari blacklist
+                <input
+                  type="search"
+                  value={blacklistSearch}
+                  placeholder="Ketik nama pilihan..."
+                  onChange={(event) =>
+                    setBlacklistSearch(
+                      event.target.value,
+                    )
+                  }
+                />
+              </label>
+
+              <div className="select2List">
+                {filteredBlacklistOptions.map((item) => (
+                  <button
+                    key={item}
+                    type="button"
+                    className="select2Option select2OptionActive"
+                    onClick={() =>
+                      handleRemoveBlacklistItem(item)
+                    }
+                  >
                     <span>{item}</span>
-                  </label>
+                    <strong>Aktifkan</strong>
+                  </button>
                 ))}
+
+                {filteredBlacklistOptions.length === 0 && (
+                  <p className="emptyState">
+                    Tidak ada blacklist yang cocok.
+                  </p>
+                )}
               </div>
             </div>
           </div>
         </div>
       </section>
-
     </main>
   );
 }

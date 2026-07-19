@@ -227,6 +227,53 @@ select:disabled {
   opacity: 0.72;
 }
 
+/* Ticker kandidat saat proses kocok nama. */
+.candidateTicker {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  z-index: 18;
+  width: min(72%, 520px);
+  min-height: clamp(54px, 8svh, 86px);
+  display: grid;
+  place-items: center;
+  padding: 10px 18px;
+  overflow: hidden;
+  text-align: center;
+  transform: translate(-50%, calc(-50% - clamp(80px, 16svh, 142px)));
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 18px;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(14px);
+  box-shadow: 0 18px 46px rgba(0, 0, 0, 0.32);
+}
+
+.candidateTicker span {
+  color: #93c5fd;
+  font-size: clamp(11px, 1.5vw, 14px);
+  font-weight: 900;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.candidateTicker strong {
+  max-width: 100%;
+  display: block;
+  margin-top: 5px;
+  overflow-wrap: anywhere;
+  color: #f8fafc;
+  font-size: clamp(20px, 3.6vw, 42px);
+  line-height: 1;
+  animation: candidate-slide 0.18s ease-out both;
+}
+
+.candidateTickerActive {
+  border-color: rgba(56, 189, 248, 0.34);
+  box-shadow:
+    0 18px 46px rgba(0, 0, 0, 0.32),
+    0 0 34px rgba(56, 189, 248, 0.2);
+}
+
 /* Tampilan hasil spin. */
 .result {
   min-height: 32px;
@@ -438,42 +485,125 @@ select:disabled {
   background: #111827;
 }
 
-/* Layout whitelist dan blacklist. */
+/* Ringkasan jumlah data admin. */
+.trackingSummary {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 8px;
+  margin-bottom: 16px;
+}
+
+.trackingSummary span {
+  min-height: 38px;
+  display: grid;
+  place-items: center;
+  padding: 8px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 10px;
+  color: #e0f2fe;
+  font-size: 13px;
+  font-weight: 900;
+  background: rgba(15, 23, 42, 0.5);
+}
+
+/* Layout data aktif dan blacklist. */
 .winnerLists {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 14px;
-  margin-top: 18px;
+  margin-top: 20px;
 }
 
-/* Daftar checkbox admin. */
-.checkList {
-  min-height: clamp(240px, 42svh, 380px);
+.listPanel {
+  min-width: 0;
+}
+
+.listPanel h3 {
+  margin-bottom: 10px;
+}
+
+/* Field pencarian blacklist. */
+.searchField {
+  display: grid;
+  gap: 8px;
+  color: #dbeafe;
+  font-weight: 800;
+}
+
+.searchField input {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  outline: none;
+  color: #ffffff;
+  background: rgba(15, 23, 42, 0.75);
+}
+
+.searchField input:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px
+    rgba(56, 189, 248, 0.18);
+}
+
+/* Dropdown hasil pencarian blacklist. */
+.select2List {
+  min-height: clamp(280px, 46svh, 450px);
   max-height: 52vh;
   overflow-y: auto;
   display: grid;
   align-content: start;
   gap: 8px;
+  margin-top: 14px;
   padding: 10px;
   border: 1px solid rgba(255, 255, 255, 0.12);
   border-radius: 12px;
   background: rgba(15, 23, 42, 0.52);
 }
 
-.checkList label {
+.select2Option {
+  width: 100%;
+  min-height: 44px;
   display: grid;
-  grid-template-columns: 18px minmax(0, 1fr);
-  gap: 10px;
-  align-items: start;
-  min-height: 34px;
-  padding: 8px;
-  border-radius: 8px;
+  grid-template-columns: minmax(0, 1fr) auto;
+  gap: 12px;
+  align-items: center;
+  padding: 10px 12px;
+  border: 1px solid transparent;
+  border-radius: 9px;
   color: #e5e7eb;
+  text-align: left;
   background: rgba(255, 255, 255, 0.05);
 }
 
-.checkList span {
+.select2Option:hover {
+  border-color: rgba(56, 189, 248, 0.36);
+  background: rgba(56, 189, 248, 0.12);
+}
+
+.select2Option span {
   overflow-wrap: anywhere;
+}
+
+.select2Option strong {
+  color: #bae6fd;
+  font-size: 12px;
+}
+
+.select2OptionActive {
+  border-color: rgba(248, 113, 113, 0.42);
+  background: rgba(127, 29, 29, 0.4);
+}
+
+.select2OptionActive strong {
+  color: #fecaca;
+}
+
+.emptyState {
+  margin: 8px;
+  color: #94a3b8;
+  text-align: center;
 }
 
 /* Overlay alert swall admin. */
@@ -570,6 +700,18 @@ select:disabled {
   }
 }
 
+@keyframes candidate-slide {
+  from {
+    transform: translateY(28px);
+    opacity: 0;
+  }
+
+  to {
+    transform: translateY(0);
+    opacity: 1;
+  }
+}
+
 /* Tampilan layar besar untuk display dan TV. */
 @media (min-width: 1400px) and (min-height: 820px) {
   .wheelSectionCompact .wheelWrapper {
@@ -605,7 +747,10 @@ select:disabled {
     padding: 18px;
   }
 
-  .adminHeader,
+  .adminHeader {
+    grid-template-columns: 1fr;
+  }
+
   .winnerLists {
     grid-template-columns: 1fr;
   }
@@ -619,7 +764,7 @@ select:disabled {
   }
 
   .adminCard textarea,
-  .checkList {
+  .select2List {
     min-height: 260px;
   }
 
@@ -651,6 +796,16 @@ select:disabled {
     width: clamp(66px, 14svh, 92px);
     height: clamp(66px, 14svh, 92px);
     font-size: clamp(13px, 2.2svh, 17px);
+  }
+
+  .candidateTicker {
+    width: min(76%, 440px);
+    min-height: 48px;
+    padding: 10px 16px;
+  }
+
+  .candidateTicker strong {
+    font-size: clamp(17px, 4svh, 28px);
   }
 
   .swallIcon {
@@ -686,7 +841,7 @@ select:disabled {
   }
 
   .wheelSectionCompact .wheelWrapper {
-    width: min(92vw, 76svh);
+    width: min(88vw, 68svh);
   }
 
   .pointer {
@@ -708,7 +863,7 @@ select:disabled {
     min-height: 240px;
   }
 
-  .checkList {
+  .select2List {
     max-height: none;
   }
 }
@@ -725,6 +880,11 @@ select:disabled {
     height: 70px;
     border-width: 5px;
     font-size: 13px;
+  }
+
+  .candidateTicker {
+    border-radius: 14px;
+    transform: translate(-50%, calc(-50% - clamp(62px, 14svh, 96px)));
   }
 
   .adminPage {

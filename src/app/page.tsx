@@ -13,6 +13,8 @@ export default function HomePage() {
     celebrationKey,
     isSpinning,
     isCelebrating,
+    candidate,
+    candidateKey,
     result,
     winner,
     dataChangeAlert,
@@ -32,6 +34,9 @@ export default function HomePage() {
       <WheelSection
         canvasRef={canvasRef}
         compact
+        candidate={candidate}
+        candidateKey={candidateKey}
+        isCelebrating={isCelebrating}
         isSpinning={isSpinning}
         result={result}
         onSpinWheel={handleSpinWheel}

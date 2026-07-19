@@ -1,7 +1,12 @@
 import type { RefObject } from "react";
 
+import { CandidateTicker } from "@/components/CandidateTicker";
+
 type WheelSectionProps = {
   canvasRef: RefObject<HTMLCanvasElement | null>;
+  candidate?: string;
+  candidateKey?: number;
+  isCelebrating?: boolean;
   isSpinning: boolean;
   result: string;
   onSpinWheel: () => void;
@@ -10,6 +15,9 @@ type WheelSectionProps = {
 
 export function WheelSection({
   canvasRef,
+  candidate = "",
+  candidateKey = 0,
+  isCelebrating = false,
   isSpinning,
   result,
   onSpinWheel,
@@ -44,14 +52,21 @@ export function WheelSection({
           height={700}
         />
 
+        <CandidateTicker
+          candidate={candidate}
+          candidateKey={candidateKey}
+          isCelebrating={isCelebrating}
+          isSpinning={isSpinning}
+        />
+
         {/* Tombol untuk memulai spin. */}
         <button
           type="button"
           className="spinButton"
-          disabled={isSpinning}
+          disabled={isSpinning || isCelebrating}
           onClick={onSpinWheel}
         >
-          {isSpinning ? "..." : "SPIN"}
+          {isSpinning || isCelebrating ? "..." : "SPIN"}
         </button>
       </div>
 

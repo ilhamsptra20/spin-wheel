@@ -1,6 +1,12 @@
 import { COLORS } from "@/constants/spin-wheel";
 import { getFontSize } from "@/utils/spin-wheel";
 
+// Batas maksimal label agar roda tetap terbaca.
+const MAX_LABELED_ITEMS = 60;
+
+// Batas maksimal garis antar segmen agar data besar tetap bersih.
+const MAX_STROKED_ITEMS = 250;
+
 /**
  * Menggambar roda ke dalam elemen canvas.
  */
@@ -36,6 +42,14 @@ export function drawWheel(
 
   // Besar sudut untuk setiap bagian roda.
   const arc = (Math.PI * 2) / items.length;
+
+  // Tentukan apakah teks item masih layak ditampilkan.
+  const shouldDrawLabels =
+    items.length <= MAX_LABELED_ITEMS;
+
+  // Tentukan apakah garis pemisah segmen masih layak ditampilkan.
+  const shouldStrokeSegments =
+    items.length <= MAX_STROKED_ITEMS;
 
   // Bersihkan canvas sebelum menggambar ulang.
   context.clearRect(0, 0, size, size);
@@ -81,58 +95,64 @@ export function drawWheel(
     // Isi potongan roda dengan warna.
     context.fill();
 
-    // Tentukan warna garis pembatas.
-    context.strokeStyle = "rgba(255, 255, 255, 0.85)";
+    if (shouldStrokeSegments) {
+      // Tentukan warna garis pembatas.
+      context.strokeStyle =
+        "rgba(255, 255, 255, 0.65)";
 
-    // Tentukan ketebalan garis pembatas.
-    context.lineWidth = 4;
+      // Tentukan ketebalan garis pembatas.
+      context.lineWidth =
+        items.length > MAX_LABELED_ITEMS ? 1 : 4;
 
-    // Gambar garis pembatas.
-    context.stroke();
+      // Gambar garis pembatas.
+      context.stroke();
+    }
 
-    // Simpan context sebelum menggambar teks.
-    context.save();
+    if (shouldDrawLabels) {
+      // Simpan context sebelum menggambar teks.
+      context.save();
 
-    // Putar context ke tengah bagian roda.
-    context.rotate(startAngle + arc / 2);
+      // Putar context ke tengah bagian roda.
+      context.rotate(startAngle + arc / 2);
 
-    // Atur posisi teks dari kanan.
-    context.textAlign = "right";
+      // Atur posisi teks dari kanan.
+      context.textAlign = "right";
 
-    // Posisikan teks secara vertikal di tengah.
-    context.textBaseline = "middle";
+      // Posisikan teks secara vertikal di tengah.
+      context.textBaseline = "middle";
 
-    // Tentukan warna teks.
-    context.fillStyle = "#ffffff";
+      // Tentukan warna teks.
+      context.fillStyle = "#ffffff";
 
-    // Tentukan ukuran dan jenis font.
-    context.font = `bold ${getFontSize(
-      item,
-      items.length,
-    )}px Arial`;
+      // Tentukan ukuran dan jenis font.
+      context.font = `bold ${getFontSize(
+        item,
+        items.length,
+      )}px Arial`;
 
-    // Tambahkan bayangan agar teks lebih terbaca.
-    context.shadowColor = "rgba(0, 0, 0, 0.45)";
-    context.shadowBlur = 4;
+      // Tambahkan bayangan agar teks lebih terbaca.
+      context.shadowColor = "rgba(0, 0, 0, 0.45)";
+      context.shadowBlur = 4;
 
-    // Batasi panjang teks agar tidak keluar roda.
-    const maxLength = items.length > 10 ? 15 : 22;
+      // Batasi panjang teks agar tidak keluar roda.
+      const maxLength = items.length > 10 ? 15 : 22;
 
-    // Potong teks jika melebihi batas.
-    const displayedText =
-      item.length > maxLength
-        ? `${item.slice(0, maxLength - 1)}…`
-        : item;
+      // Potong teks jika melebihi batas.
+      const displayedText =
+        item.length > maxLength
+          ? `${item.slice(0, maxLength - 1)}…`
+          : item;
 
-    // Gambar teks ke bagian roda.
-    context.fillText(
-      displayedText,
-      radius - 36,
-      0,
-    );
+      // Gambar teks ke bagian roda.
+      context.fillText(
+        displayedText,
+        radius - 36,
+        0,
+      );
 
-    // Kembalikan konfigurasi sebelum menggambar teks.
-    context.restore();
+      // Kembalikan konfigurasi sebelum menggambar teks.
+      context.restore();
+    }
   });
 
   // Kembalikan konfigurasi sebelum roda diputar.

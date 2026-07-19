@@ -8,7 +8,6 @@ import type { SpinWheelSettings } from "@/types/spin-wheel";
 export const DEFAULT_SETTINGS: SpinWheelSettings = {
   items: DEFAULT_ITEMS,
   selectedWinner: "",
-  whitelist: [],
   blacklist: [],
 };
 
@@ -27,11 +26,6 @@ function normalizeSettings(
       typeof settings.selectedWinner === "string"
         ? settings.selectedWinner
         : "",
-    whitelist: Array.isArray(settings.whitelist)
-      ? settings.whitelist.filter((item) =>
-          items.includes(item),
-        )
-      : [],
     blacklist: Array.isArray(settings.blacklist)
       ? settings.blacklist.filter((item) =>
           items.includes(item),
