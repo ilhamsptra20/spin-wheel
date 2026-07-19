@@ -1,26 +1,733 @@
-@import "tailwindcss";
-
-:root {
-  --background: #ffffff;
-  --foreground: #171717;
+/* Mengatur box sizing untuk seluruh elemen. */
+* {
+  box-sizing: border-box;
 }
 
-@theme inline {
-  --color-background: var(--background);
-  --color-foreground: var(--foreground);
-  --font-sans: var(--font-geist-sans);
-  --font-mono: var(--font-geist-mono);
+/* Reset margin bawaan browser. */
+html,
+body {
+  width: 100%;
+  min-height: 100%;
+  margin: 0;
 }
 
-@media (prefers-color-scheme: dark) {
-  :root {
-    --background: #0a0a0a;
-    --foreground: #ededed;
+html {
+  overflow: hidden;
+  background: #030712;
+}
+
+/* Scrollbar modern untuk area yang memang bisa discroll. */
+* {
+  scrollbar-width: thin;
+  scrollbar-color:
+    rgba(56, 189, 248, 0.75)
+    rgba(15, 23, 42, 0.42);
+}
+
+*::-webkit-scrollbar {
+  width: 10px;
+  height: 10px;
+}
+
+*::-webkit-scrollbar-track {
+  background: rgba(15, 23, 42, 0.42);
+  border-radius: 999px;
+}
+
+*::-webkit-scrollbar-thumb {
+  border: 2px solid rgba(15, 23, 42, 0.42);
+  border-radius: 999px;
+  background:
+    linear-gradient(180deg, #38bdf8, #14b8a6);
+}
+
+*::-webkit-scrollbar-thumb:hover {
+  background:
+    linear-gradient(180deg, #7dd3fc, #2dd4bf);
+}
+
+*::-webkit-scrollbar-corner {
+  background: transparent;
+}
+
+/* Tampilan dasar halaman. */
+body {
+  min-height: 100vh;
+  overflow: hidden;
+  color: #ffffff;
+  font-family: Arial, Helvetica, sans-serif;
+  background:
+    radial-gradient(
+      circle at 20% 15%,
+      rgba(250, 204, 21, 0.18),
+      transparent 28%
+    ),
+    radial-gradient(
+      circle at 84% 18%,
+      rgba(56, 189, 248, 0.2),
+      transparent 30%
+    ),
+    linear-gradient(135deg, #111827, #1f2937 55%, #030712);
+}
+
+button,
+textarea,
+select {
+  font: inherit;
+}
+
+button,
+select {
+  cursor: pointer;
+}
+
+button:disabled,
+select:disabled {
+  cursor: not-allowed;
+  opacity: 0.6;
+}
+
+/* Halaman utama hanya berisi spin wheel. */
+.homePage {
+  position: relative;
+  width: 100%;
+  height: 100svh;
+  min-height: 100dvh;
+  overflow: hidden;
+  display: grid;
+  place-items: center;
+  padding:
+    max(14px, env(safe-area-inset-top))
+    max(14px, env(safe-area-inset-right))
+    max(14px, env(safe-area-inset-bottom))
+    max(14px, env(safe-area-inset-left));
+}
+
+/* Tombol fullscreen halaman utama. */
+.fullscreenButton {
+  position: fixed;
+  top: max(14px, env(safe-area-inset-top));
+  right: max(14px, env(safe-area-inset-right));
+  z-index: 20;
+  min-height: clamp(38px, 5vh, 52px);
+  padding: 10px clamp(12px, 2vw, 18px);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  color: #f8fafc;
+  font-size: clamp(13px, 1.6vw, 16px);
+  font-weight: 800;
+  background: rgba(15, 23, 42, 0.72);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 12px 32px rgba(0, 0, 0, 0.28);
+}
+
+/* Panel roda. */
+.wheelSection {
+  width: min(680px, 100%);
+  padding: 28px;
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 22px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 20px 70px rgba(0, 0, 0, 0.36);
+}
+
+/* Panel roda versi halaman utama. */
+.wheelSectionCompact {
+  width: min(96vw, 96svh);
+  max-height: 96svh;
+  padding: 0;
+  border: none;
+  background: transparent;
+  box-shadow: none;
+  backdrop-filter: none;
+}
+
+/* Judul halaman. */
+.wheelSection h1 {
+  margin: 0 0 12px;
+  font-size: clamp(30px, 5vh, 54px);
+  line-height: 1;
+}
+
+/* Deskripsi halaman. */
+.subtitle {
+  margin: 0 0 26px;
+  color: #cbd5e1;
+}
+
+/* Pembungkus canvas roda. */
+.wheelWrapper {
+  position: relative;
+  width: min(560px, 84vw, 68vh);
+  aspect-ratio: 1;
+  margin: 0 auto;
+  display: grid;
+  place-items: center;
+}
+
+.wheelSectionCompact .wheelWrapper {
+  width: min(92vw, 80svh);
+}
+
+/* Canvas roda. */
+.wheelCanvas {
+  width: 100%;
+  height: 100%;
+  border-radius: 50%;
+  filter: drop-shadow(
+    0 18px 24px rgba(0, 0, 0, 0.38)
+  );
+}
+
+/* Pointer berbentuk segitiga. */
+.pointer {
+  position: absolute;
+  top: -3px;
+  left: 50%;
+  z-index: 5;
+  width: 0;
+  height: 0;
+  transform: translateX(-50%);
+  border-top: clamp(34px, 6.4svh, 58px) solid #f8fafc;
+  border-right: clamp(16px, 3svh, 27px) solid transparent;
+  border-left: clamp(16px, 3svh, 27px) solid transparent;
+  filter: drop-shadow(
+    0 5px 5px rgba(0, 0, 0, 0.35)
+  );
+}
+
+/* Tombol spin di tengah roda. */
+.spinButton {
+  position: absolute;
+  z-index: 4;
+  width: clamp(76px, 15svh, 132px);
+  height: clamp(76px, 15svh, 132px);
+  border: clamp(5px, 1.1svh, 9px) solid
+    rgba(255, 255, 255, 0.75);
+  border-radius: 50%;
+  color: #111827;
+  font-size: clamp(15px, 2.4svh, 22px);
+  font-weight: 900;
+  background: linear-gradient(145deg, #facc15, #f97316);
+  box-shadow: 0 10px 30px rgba(0, 0, 0, 0.45);
+  transition:
+    transform 0.2s ease,
+    opacity 0.2s ease;
+}
+
+/* Efek hover tombol spin. */
+.spinButton:not(:disabled):hover {
+  transform: scale(1.05);
+}
+
+/* Kondisi tombol saat spin berjalan. */
+.spinButton:disabled {
+  opacity: 0.72;
+}
+
+/* Tampilan hasil spin. */
+.result {
+  min-height: 32px;
+  margin-top: min(3vh, 22px);
+  color: #fde68a;
+  font-size: clamp(18px, 2.7vh, 25px);
+  font-weight: 800;
+}
+
+/* Layer animasi kemenangan. */
+.celebration {
+  position: fixed;
+  inset: 0;
+  z-index: 30;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+/* Badge pemenang saat spin berhenti. */
+.winnerBurst {
+  position: absolute;
+  left: 50%;
+  top: 50%;
+  width: min(760px, calc(100vw - 32px));
+  padding: clamp(20px, 4vw, 42px);
+  transform: translate(-50%, -50%);
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.2);
+  border-radius: 20px;
+  background: rgba(15, 23, 42, 0.88);
+  box-shadow:
+    0 24px 70px rgba(0, 0, 0, 0.5),
+    0 0 60px rgba(250, 204, 21, 0.34);
+  animation: winner-pop 4.1s ease both;
+}
+
+.winnerBurst span {
+  display: block;
+  color: #fde68a;
+  font-size: 14px;
+  font-weight: 900;
+  letter-spacing: 0.18em;
+}
+
+.winnerBurst strong {
+  display: block;
+  margin-top: 8px;
+  overflow-wrap: anywhere;
+  font-size: clamp(32px, 8vw, 84px);
+  line-height: 1;
+}
+
+/* Halaman admin dapat discroll sendiri. */
+.adminPage {
+  height: 100vh;
+  min-height: 100dvh;
+  overflow-y: auto;
+  padding:
+    max(18px, env(safe-area-inset-top))
+    max(18px, env(safe-area-inset-right))
+    max(18px, env(safe-area-inset-bottom))
+    max(18px, env(safe-area-inset-left));
+}
+
+/* Header admin. */
+.adminHeader {
+  width: min(1180px, 100%);
+  margin: 0 auto 18px;
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.adminHeader h1 {
+  margin: 0 0 6px;
+  font-size: clamp(28px, 4vw, 48px);
+  line-height: 1.05;
+}
+
+.adminHeader p {
+  margin: 0;
+  color: #cbd5e1;
+}
+
+/* Link menuju layar spin. */
+.screenLink {
+  flex: 0 0 auto;
+  min-height: 44px;
+  padding: 12px 16px;
+  display: inline-grid;
+  place-items: center;
+  border-radius: 10px;
+  color: #082f49;
+  font-weight: 900;
+  text-decoration: none;
+  background: #38bdf8;
+}
+
+/* Layout kartu admin. */
+.adminGrid {
+  width: min(1180px, 100%);
+  margin: 0 auto;
+  display: grid;
+  grid-template-columns:
+    minmax(320px, 0.95fr)
+    minmax(360px, 1.05fr);
+  gap: 18px;
+}
+
+/* Kartu admin. */
+.adminCard {
+  min-width: 0;
+  padding: clamp(16px, 2.2vw, 24px);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 16px;
+  background: rgba(255, 255, 255, 0.08);
+  backdrop-filter: blur(12px);
+  box-shadow: 0 18px 55px rgba(0, 0, 0, 0.28);
+}
+
+.adminCard h2 {
+  margin: 0 0 16px;
+}
+
+.adminCard h3 {
+  margin: 0 0 12px;
+  color: #e5e7eb;
+  font-size: 15px;
+}
+
+/* Textarea daftar pilihan. */
+.adminCard textarea {
+  width: 100%;
+  min-height: clamp(260px, 52svh, 460px);
+  padding: clamp(12px, 2vw, 16px);
+  resize: vertical;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  outline: none;
+  color: #ffffff;
+  line-height: 1.6;
+  background: rgba(15, 23, 42, 0.75);
+}
+
+/* Efek ketika input aktif. */
+.adminCard textarea:focus,
+.fieldLabel select:focus {
+  border-color: #38bdf8;
+  box-shadow: 0 0 0 3px
+    rgba(56, 189, 248, 0.18);
+}
+
+/* Layout tombol kontrol. */
+.buttonRow {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 12px;
+  margin-top: 16px;
+}
+
+/* Style umum tombol kontrol. */
+.primaryButton,
+.secondaryButton {
+  min-height: 46px;
+  padding: 12px 16px;
+  border: none;
+  border-radius: 10px;
+  font-weight: 900;
+  overflow-wrap: anywhere;
+}
+
+/* Tombol utama admin. */
+.primaryButton {
+  color: #082f49;
+  background: #38bdf8;
+}
+
+/* Tombol sekunder admin. */
+.secondaryButton {
+  color: #0f172a;
+  background: #e2e8f0;
+}
+
+/* Catatan kecil. */
+.note {
+  margin-top: 14px;
+  color: #94a3b8;
+  font-size: 13px;
+}
+
+/* Label field admin. */
+.fieldLabel {
+  display: grid;
+  gap: 8px;
+  color: #dbeafe;
+  font-weight: 800;
+}
+
+.fieldLabel select {
+  width: 100%;
+  min-height: 46px;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 10px;
+  outline: none;
+  color: #ffffff;
+  background: #111827;
+}
+
+/* Layout whitelist dan blacklist. */
+.winnerLists {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 14px;
+  margin-top: 18px;
+}
+
+/* Daftar checkbox admin. */
+.checkList {
+  min-height: clamp(240px, 42svh, 380px);
+  max-height: 52vh;
+  overflow-y: auto;
+  display: grid;
+  align-content: start;
+  gap: 8px;
+  padding: 10px;
+  border: 1px solid rgba(255, 255, 255, 0.12);
+  border-radius: 12px;
+  background: rgba(15, 23, 42, 0.52);
+}
+
+.checkList label {
+  display: grid;
+  grid-template-columns: 18px minmax(0, 1fr);
+  gap: 10px;
+  align-items: start;
+  min-height: 34px;
+  padding: 8px;
+  border-radius: 8px;
+  color: #e5e7eb;
+  background: rgba(255, 255, 255, 0.05);
+}
+
+.checkList span {
+  overflow-wrap: anywhere;
+}
+
+/* Overlay alert swall admin. */
+.swallOverlay {
+  position: fixed;
+  inset: 0;
+  z-index: 60;
+  display: grid;
+  place-items: center;
+  padding:
+    max(16px, env(safe-area-inset-top))
+    max(16px, env(safe-area-inset-right))
+    max(16px, env(safe-area-inset-bottom))
+    max(16px, env(safe-area-inset-left));
+  background: rgba(2, 6, 23, 0.62);
+  backdrop-filter: blur(6px);
+}
+
+/* Box alert swall. */
+.swallBox {
+  width: min(760px, 100%);
+  max-height: calc(100svh - 32px);
+  overflow-y: auto;
+  padding: clamp(28px, 5vw, 58px);
+  text-align: center;
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  border-radius: 24px;
+  color: #e5e7eb;
+  background: #111827;
+  box-shadow: 0 24px 80px rgba(0, 0, 0, 0.48);
+  animation: swall-pop 0.22s ease-out both;
+}
+
+.swallIcon {
+  width: clamp(86px, 10vw, 126px);
+  height: clamp(86px, 10vw, 126px);
+  margin: 0 auto 24px;
+  display: grid;
+  place-items: center;
+  border: 6px solid #22c55e;
+  border-radius: 50%;
+  color: #22c55e;
+  font-size: clamp(44px, 6vw, 72px);
+  font-weight: 900;
+}
+
+.swallBox h2 {
+  margin: 0;
+  font-size: clamp(34px, 5vw, 62px);
+  line-height: 1;
+}
+
+.swallBox p {
+  margin: 18px auto 32px;
+  max-width: 620px;
+  color: #cbd5e1;
+  font-size: clamp(18px, 2.4vw, 28px);
+  line-height: 1.4;
+}
+
+.swallBox .primaryButton {
+  min-width: 180px;
+  min-height: 58px;
+  font-size: clamp(17px, 2vw, 22px);
+}
+
+@keyframes winner-pop {
+  0% {
+    transform: translate(-50%, -50%) scale(0.74);
+    opacity: 0;
+  }
+
+  12%,
+  78% {
+    transform: translate(-50%, -50%) scale(1);
+    opacity: 1;
+  }
+
+  100% {
+    transform: translate(-50%, -50%) scale(0.96);
+    opacity: 0;
   }
 }
 
-body {
-  background: var(--background);
-  color: var(--foreground);
-  font-family: Arial, Helvetica, sans-serif;
+@keyframes swall-pop {
+  from {
+    transform: scale(0.94);
+    opacity: 0;
+  }
+
+  to {
+    transform: scale(1);
+    opacity: 1;
+  }
+}
+
+/* Tampilan layar besar untuk display dan TV. */
+@media (min-width: 1400px) and (min-height: 820px) {
+  .wheelSectionCompact .wheelWrapper {
+    width: min(82vw, 82svh);
+  }
+
+  .spinButton {
+    width: clamp(128px, 14svh, 168px);
+    height: clamp(128px, 14svh, 168px);
+    font-size: clamp(22px, 2.2svh, 28px);
+  }
+
+  .adminGrid,
+  .adminHeader {
+    width: min(1360px, 100%);
+  }
+}
+
+/* Tampilan laptop kecil dan tablet landscape. */
+@media (max-width: 1040px) {
+  .adminGrid {
+    grid-template-columns: 1fr;
+  }
+
+  .winnerLists {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+}
+
+/* Tampilan tablet dan mobile. */
+@media (max-width: 860px) {
+  .adminPage {
+    padding: 18px;
+  }
+
+  .adminHeader,
+  .winnerLists {
+    grid-template-columns: 1fr;
+  }
+
+  .adminHeader {
+    display: grid;
+  }
+
+  .screenLink {
+    width: fit-content;
+  }
+
+  .adminCard textarea,
+  .checkList {
+    min-height: 260px;
+  }
+
+  .swallBox {
+    border-radius: 18px;
+  }
+
+  .swallIcon {
+    margin-bottom: 18px;
+  }
+}
+
+/* Tampilan layar pendek agar halaman utama tetap tanpa scroll. */
+@media (max-height: 680px) {
+  .wheelSectionCompact {
+    padding: 0;
+  }
+
+  .wheelSectionCompact .wheelWrapper {
+    width: min(78vw, 78svh);
+  }
+
+  .fullscreenButton {
+    min-height: 36px;
+    padding: 8px 12px;
+  }
+
+  .spinButton {
+    width: clamp(66px, 14svh, 92px);
+    height: clamp(66px, 14svh, 92px);
+    font-size: clamp(13px, 2.2svh, 17px);
+  }
+
+  .swallIcon {
+    width: clamp(68px, 13svh, 96px);
+    height: clamp(68px, 13svh, 96px);
+    font-size: clamp(34px, 7svh, 54px);
+  }
+}
+
+/* Tampilan mobile kecil. */
+@media (max-width: 560px) {
+  .homePage {
+    padding: 12px;
+  }
+
+  .fullscreenButton {
+    top: 10px;
+    right: 10px;
+    padding: 9px 11px;
+    font-size: 13px;
+  }
+
+  .wheelSection {
+    padding: 16px 10px;
+  }
+
+  .wheelSectionCompact {
+    width: 100%;
+  }
+
+  .wheelWrapper {
+    width: min(92vw, 62vh);
+  }
+
+  .wheelSectionCompact .wheelWrapper {
+    width: min(92vw, 76svh);
+  }
+
+  .pointer {
+    border-top-width: clamp(30px, 6svh, 40px);
+    border-right-width: clamp(14px, 3svh, 18px);
+    border-left-width: clamp(14px, 3svh, 18px);
+  }
+
+  /* Tombol dibuat satu kolom pada layar kecil. */
+  .buttonRow {
+    grid-template-columns: 1fr;
+  }
+
+  .adminCard {
+    border-radius: 12px;
+  }
+
+  .adminCard textarea {
+    min-height: 240px;
+  }
+
+  .checkList {
+    max-height: none;
+  }
+}
+
+/* Tampilan mobile sangat sempit. */
+@media (max-width: 380px) {
+  .fullscreenButton {
+    max-width: 44vw;
+    overflow-wrap: anywhere;
+  }
+
+  .spinButton {
+    width: 70px;
+    height: 70px;
+    border-width: 5px;
+    font-size: 13px;
+  }
+
+  .adminPage {
+    padding: 12px;
+  }
 }
