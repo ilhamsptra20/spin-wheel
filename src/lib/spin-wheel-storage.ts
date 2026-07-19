@@ -7,6 +7,7 @@ import type { SpinWheelSettings } from "@/types/spin-wheel";
 // Setting bawaan ketika browser belum punya data tersimpan.
 export const DEFAULT_SETTINGS: SpinWheelSettings = {
   items: DEFAULT_ITEMS,
+  removeWinnerAfterSpin: false,
   selectedWinner: "",
   blacklist: [],
 };
@@ -16,12 +17,14 @@ function normalizeSettings(
 ): SpinWheelSettings {
   const items =
     Array.isArray(settings.items) &&
-    settings.items.length >= 2
+    settings.items.length >= 1
       ? settings.items.filter(Boolean)
       : DEFAULT_ITEMS;
 
   return {
     items,
+    removeWinnerAfterSpin:
+      settings.removeWinnerAfterSpin === true,
     selectedWinner:
       typeof settings.selectedWinner === "string"
         ? settings.selectedWinner

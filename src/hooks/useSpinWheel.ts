@@ -6,6 +6,7 @@ import { drawWheel } from "@/lib/draw-wheel";
 import {
   DEFAULT_SETTINGS,
   loadSpinWheelSettings,
+  saveSpinWheelSettings,
 } from "@/lib/spin-wheel-storage";
 import {
   easeOutCubic,
@@ -173,6 +174,35 @@ export function useSpinWheel() {
   }
 
   /**
+   * Menghapus pemenang dari daftar pilihan tersimpan.
+   */
+  function removeWinnerFromOptions(
+    activeItems: string[],
+    activeBlacklist: string[],
+    activeSelectedWinner: string,
+    finalWinner: string,
+  ): void {
+    const nextItems = activeItems.filter(
+      (item) => item !== finalWinner,
+    );
+    const nextBlacklist = activeBlacklist.filter(
+      (item) => item !== finalWinner,
+    );
+
+    saveSpinWheelSettings({
+      items: nextItems,
+      removeWinnerAfterSpin: true,
+      selectedWinner:
+        activeSelectedWinner === finalWinner
+          ? ""
+          : activeSelectedWinner,
+      blacklist: nextBlacklist,
+    });
+
+    setItems(nextItems);
+  }
+
+  /**
    * Menjalankan proses spin wheel.
    */
   function handleSpinWheel(): void {
@@ -185,6 +215,8 @@ export function useSpinWheel() {
     const latestSettings = loadSpinWheelSettings();
     const activeItems = latestSettings.items;
     const activeBlacklist = latestSettings.blacklist;
+    const activeRemoveWinnerAfterSpin =
+      latestSettings.removeWinnerAfterSpin;
     const activeSelectedWinner =
       latestSettings.selectedWinner;
 
@@ -337,6 +369,15 @@ export function useSpinWheel() {
       setResult(`Hasil: ${finalWinner}`);
 
       showPointerCandidate(activeItems, finalRotation);
+
+      if (activeRemoveWinnerAfterSpin) {
+        removeWinnerFromOptions(
+          activeItems,
+          activeBlacklist,
+          activeSelectedWinner,
+          finalWinner,
+        );
+      }
 
       celebrateWinner(finalWinner);
 

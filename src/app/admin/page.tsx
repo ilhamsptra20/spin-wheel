@@ -27,6 +27,12 @@ export default function AdminPage() {
   const [selectedWinner, setSelectedWinner] =
     useState("");
 
+  // Menandai apakah pemenang dihapus setelah spin.
+  const [
+    removeWinnerAfterSpin,
+    setRemoveWinnerAfterSpin,
+  ] = useState(false);
+
   // Menyimpan pesan status penyimpanan.
   const [status, setStatus] = useState("");
 
@@ -77,6 +83,9 @@ export default function AdminPage() {
 
       setInputValue(settings.items.join("\n"));
       setBlacklist(settings.blacklist);
+      setRemoveWinnerAfterSpin(
+        settings.removeWinnerAfterSpin,
+      );
       setSelectedWinner(settings.selectedWinner);
       setStatus("Setting siap diedit.");
     }, 0);
@@ -102,9 +111,13 @@ export default function AdminPage() {
     nextItems = items,
     nextSelectedWinner = selectedWinner,
     nextBlacklist = blacklist,
+    nextRemoveWinnerAfterSpin =
+      removeWinnerAfterSpin,
   ): SpinWheelSettings {
     return {
       items: nextItems,
+      removeWinnerAfterSpin:
+        nextRemoveWinnerAfterSpin,
       selectedWinner: nextItems.includes(
         nextSelectedWinner,
       )
@@ -122,6 +135,8 @@ export default function AdminPage() {
   function persistWinnerSettings(
     nextSelectedWinner = selectedWinner,
     nextBlacklist = blacklist,
+    nextRemoveWinnerAfterSpin =
+      removeWinnerAfterSpin,
   ): void {
     if (items.length < 2) {
       setStatus("Minimal dua pilihan harus tersedia.");
@@ -133,6 +148,7 @@ export default function AdminPage() {
         items,
         nextSelectedWinner,
         nextBlacklist,
+        nextRemoveWinnerAfterSpin,
       ),
     );
     setStatus(
@@ -202,6 +218,19 @@ export default function AdminPage() {
     persistWinnerSettings(
       nextSelectedWinner,
       blacklist,
+    );
+  }
+
+  function handleRemoveWinnerSettingChange(
+    nextRemoveWinnerAfterSpin: boolean,
+  ): void {
+    setRemoveWinnerAfterSpin(
+      nextRemoveWinnerAfterSpin,
+    );
+    persistWinnerSettings(
+      selectedWinner,
+      blacklist,
+      nextRemoveWinnerAfterSpin,
     );
   }
 
@@ -288,6 +317,22 @@ export default function AdminPage() {
                 </option>
               ))}
             </select>
+          </label>
+
+          <label className="toggleField">
+            <input
+              type="checkbox"
+              checked={removeWinnerAfterSpin}
+              onChange={(event) =>
+                handleRemoveWinnerSettingChange(
+                  event.target.checked,
+                )
+              }
+            />
+            <span>
+              Hapus pemenang dari pilihan setelah
+              spin
+            </span>
           </label>
 
           <div className="winnerLists">
